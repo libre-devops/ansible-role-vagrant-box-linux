@@ -24,7 +24,7 @@ Turns a Linux system into the disk of a Vagrant box, for Hyper-V and libvirt. It
 |---|---|
 | Disk | Grows the last partition, its LVM physical volume and the volumes you list, when the box's disk is bigger than the image's. |
 | Packages | Installs rsync and Hyper-V's guest services, which tell Hyper-V the VM's address. |
-| Hyper-V | Puts Hyper-V's drivers in the initramfs on Red Hat's family, which leaves them out of one made on another hypervisor. Removes LVM's record of the build VM's disk. |
+| Hyper-V | Puts Hyper-V's drivers in the initramfs on Red Hat's family, which leaves them out of one made on another hypervisor. Leaves the guest services to udev on Debian and Ubuntu, so they do not hold a boot up for 90 seconds on another hypervisor. Removes LVM's record of the build VM's disk. |
 | Account | Makes the `vagrant` user, with Vagrant's two well-known public keys and `sudo` that asks for no password. Its password works on the console and not over SSH. |
 | `/tmp` | Changes `noexec` to `exec`, because Vagrant's shell provisioner runs its script from there. |
 | First boot | Gives cloud-init its data, so each VM makes its own SSH host keys and machine ID whatever the hypervisor gives it. |

@@ -50,6 +50,13 @@ def test_the_guest_services_and_rsync(host):
     assert host.exists("rsync")
 
 
+def test_the_guest_services_wait_for_hyperv(host):
+    if host.system_info.distribution != "almalinux":
+        for service in ("kvp", "vss", "fcopy"):
+            assert not host.service(f"hv-{service}-daemon").is_enabled
+            assert host.run(f"grep -rh 'SYSTEMD_WANTS.*hv-{service}-daemon.service' /usr/lib/udev/rules.d").rc == 0
+
+
 def test_the_initramfs_configuration(host):
     config = host.file("/etc/dracut.conf.d/90-hyperv.conf")
     if host.system_info.distribution == "almalinux":
