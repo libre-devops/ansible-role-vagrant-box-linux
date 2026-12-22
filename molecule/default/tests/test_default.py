@@ -1,6 +1,12 @@
 """What the role's defaults leave on an image with a noexec /tmp."""
 
+import os
+
 import pytest
+from testinfra.utils.ansible_runner import AnsibleRunner
+
+# Straight to each container: through Ansible, every command would start an Ansible of its own.
+testinfra_hosts = [f"podman://{name}" for name in AnsibleRunner(os.environ["MOLECULE_INVENTORY_FILE"]).get_hosts("all")]
 
 GUEST_SERVICES = {"almalinux": "hyperv-daemons", "debian": "hyperv-daemons", "ubuntu": "linux-cloud-tools-generic"}
 
