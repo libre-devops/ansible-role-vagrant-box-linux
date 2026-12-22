@@ -16,7 +16,6 @@
     update_password: on_create
     password_expire_min: 0
     password_expire_max: 99999
-    password_expire_account_disable: -1
   no_log: true
 
 - name: Let the keys in
