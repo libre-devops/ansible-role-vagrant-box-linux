@@ -1,0 +1,14 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: libre_devops.vagrant_box_linux
+      vars:
+        vagrant_box_linux_hostname: molecule
+        vagrant_box_linux_record:
+          BOX: libre-devops/molecule
+          VERSION: 1.2.3
+        # A container has the kernel of the machine it runs on, so Ubuntu's flavour is named here.
+        vagrant_box_linux_hyperv_packages: >-
+          {{ ['linux-cloud-tools-generic'] if ansible_facts['distribution'] == 'Ubuntu' else [] }}

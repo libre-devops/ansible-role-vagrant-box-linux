@@ -1,0 +1,52 @@
+---
+- name: Install growpart
+  ansible.builtin.package:
+    name: "{{ __vagrant_box_linux_growpart_package[ansible_facts['os_family']] }}"
+    state: present
+  register: __vagrant_box_linux_growpart_install
+  until: __vagrant_box_linux_growpart_install is succeeded
+  retries: 5
+  delay: 30
+
+- name: Find the LVM partition
+  ansible.builtin.command: pvs --noheadings --options pv_name,vg_name --separator ,
+  register: __vagrant_box_linux_pvs
+  changed_when: false
+
+- name: Check there is one
+  ansible.builtin.assert:
+    that: __vagrant_box_linux_pvs.stdout_lines | length == 1
+    fail_msg: >-
+      vagrant_box_linux_volumes needs a system on one LVM physical volume, in the disk's last
+      partition. This one has {{ __vagrant_box_linux_pvs.stdout_lines | length }}.
+    quiet: true
+
+- name: Grow the volumes
+  vars:
+    __vagrant_box_linux_pv: "{{ (__vagrant_box_linux_pvs.stdout_lines | first | trim).split(',') }}"
+  block:
+    - name: Grow the partition to the end of the disk
+      ansible.builtin.command: >-
+        growpart {{ __vagrant_box_linux_pv[0] | regex_replace('p?[0-9]+$', '') }}
+        {{ __vagrant_box_linux_pv[0] | regex_search('[0-9]+$') }}
+      register: __vagrant_box_linux_growpart
+      changed_when: __vagrant_box_linux_growpart.rc == 0
+      # 1 with NOCHANGE means it already fills the disk.
+      failed_when:
+        - __vagrant_box_linux_growpart.rc != 0
+        - "'NOCHANGE' not in __vagrant_box_linux_growpart.stdout"
+
+    - name: Grow the physical volume into it  # noqa: no-handler - the volumes below need the space now
+      ansible.builtin.command: pvresize {{ __vagrant_box_linux_pv[0] }}
+      when: __vagrant_box_linux_growpart is changed
+      changed_when: true
+
+    - name: Grow each volume
+      community.general.lvol:
+        vg: "{{ __vagrant_box_linux_pv[1] }}"
+        lv: "{{ item.key }}"
+        size: "{{ item.value }}"
+        resizefs: true
+      loop: "{{ vagrant_box_linux_volumes | dict2items }}"
+      loop_control:
+        label: "{{ item.key }} to {{ item.value }}"

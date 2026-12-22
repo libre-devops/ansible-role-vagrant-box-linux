@@ -1,0 +1,81 @@
+---
+argument_specs:
+  main:
+    short_description: Make a Vagrant box of a Linux system
+    description:
+      - Changes a Linux system into the disk of a Vagrant box - Vagrant's account, keys and
+        sudo, Hyper-V's guest services and drivers, and cloud-init data for each VM's first
+        boot.
+      - Does not generalise the system or pack the box, which the image build around it
+        does.
+    author:
+      - Craig Thacker
+    options:
+      vagrant_box_linux_user:
+        description:
+          - The account Vagrant signs in with. The role makes it, with sudo that asks
+            for no password.
+        type: str
+        default: vagrant
+      vagrant_box_linux_password:
+        description:
+          - Its password.
+        type: str
+        default: vagrant
+      vagrant_box_linux_authorized_keys:
+        description:
+          - The public keys it accepts, one to a line. Any others it has are removed.
+        type: str
+      vagrant_box_linux_ssh_password:
+        description:
+          - Let it sign in over SSH with its password. By default the password works on
+            the console only.
+        type: bool
+        default: false
+      vagrant_box_linux_packages:
+        description:
+          - Packages every box gets. rsync is for Vagrant's rsync synced folders.
+        type: list
+        elements: str
+        default: [rsync]
+      vagrant_box_linux_hyperv:
+        description:
+          - Make the box start on Hyper-V too, with its guest services and its drivers
+            in the initramfs.
+        type: bool
+        default: true
+      vagrant_box_linux_hyperv_packages:
+        description:
+          - The guest services' packages. Empty means the distribution's own.
+        type: list
+        elements: str
+        default: []
+      vagrant_box_linux_exec_tmp:
+        description:
+          - Let programs run from /tmp, where Vagrant's shell provisioner puts its
+            script.
+        type: bool
+        default: true
+      vagrant_box_linux_volumes:
+        description:
+          - LVM volumes to grow, name to size. The last partition grows to the end of
+            the disk first.
+        type: dict
+        default: {}
+      vagrant_box_linux_cloud_init:
+        description:
+          - Give cloud-init its data, so each VM is set up on its first boot whatever
+            the hypervisor gives it.
+        type: bool
+        default: true
+      vagrant_box_linux_hostname:
+        description:
+          - The name a VM has until its Vagrantfile gives it another.
+        type: str
+        default: vagrant
+      vagrant_box_linux_record:
+        description:
+          - What the box is, written to /etc/vagrant-box as KEY=value lines. Empty
+            writes none.
+        type: dict
+        default: {}

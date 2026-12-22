@@ -1,0 +1,39 @@
+---
+# The account Vagrant signs in with. The role makes it, with a home directory and sudo that asks for
+# no password, which is how Vagrant runs every provisioner.
+vagrant_box_linux_user: vagrant
+vagrant_box_linux_password: vagrant
+
+# The public keys that account accepts, one to a line. The default is Vagrant's own well-known keys,
+# which `vagrant up` replaces with a new one on first use.
+vagrant_box_linux_authorized_keys: "{{ lookup('ansible.builtin.file', 'vagrant.pub') }}"
+
+# Let the account sign in over SSH with its password. The password is well known and Vagrant never
+# replaces it, so by default it works on the console only.
+vagrant_box_linux_ssh_password: false
+
+# Packages every box gets. rsync is for Vagrant's rsync synced folders.
+vagrant_box_linux_packages: [rsync]
+
+# Make the box start on Hyper-V too: its guest services, which tell Hyper-V the VM's address, and
+# its drivers in the initramfs.
+vagrant_box_linux_hyperv: true
+# The guest services' packages. Empty means the distribution's own.
+vagrant_box_linux_hyperv_packages: []
+
+# Let programs run from /tmp, where Vagrant's shell provisioner puts its script. A hardened image
+# often mounts /tmp noexec.
+vagrant_box_linux_exec_tmp: true
+
+# Grow LVM volumes when the box's disk is bigger than the image it was made from: volume name to
+# size. The last partition grows to the end of the disk first. Empty leaves the disk alone.
+vagrant_box_linux_volumes: {}
+
+# Give cloud-init its data, so each VM is set up on its first boot whatever the hypervisor gives it.
+# Skipped on a system without cloud-init.
+vagrant_box_linux_cloud_init: true
+# The name a VM has until its Vagrantfile gives it another.
+vagrant_box_linux_hostname: vagrant
+
+# What the box is, written to /etc/vagrant-box as KEY=value lines. Empty writes none.
+vagrant_box_linux_record: {}

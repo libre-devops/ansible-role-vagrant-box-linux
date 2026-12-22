@@ -1,0 +1,26 @@
+---
+- name: Look for cloud-init
+  ansible.builtin.stat:
+    path: /etc/cloud/cloud.cfg.d
+  register: __vagrant_box_linux_cloud
+  when: vagrant_box_linux_cloud_init | bool
+
+- name: Give cloud-init its data
+  ansible.builtin.template:
+    src: cloud-init.cfg.j2
+    dest: /etc/cloud/cloud.cfg.d/90-vagrant.cfg
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - vagrant_box_linux_cloud_init | bool
+    - __vagrant_box_linux_cloud.stat.exists
+
+- name: Record what the box is
+  ansible.builtin.template:
+    src: vagrant-box.j2
+    dest: /etc/vagrant-box
+    owner: root
+    group: root
+    mode: "0644"
+  when: vagrant_box_linux_record | length > 0

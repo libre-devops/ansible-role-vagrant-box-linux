@@ -1,0 +1,47 @@
+---
+- name: Create the group
+  ansible.builtin.group:
+    name: "{{ vagrant_box_linux_user }}"
+    state: present
+
+# A hardened image expires passwords, which would lock the account of an old box, so this one's
+# never does.
+- name: Create the user
+  ansible.builtin.user:
+    name: "{{ vagrant_box_linux_user }}"
+    group: "{{ vagrant_box_linux_user }}"
+    comment: Vagrant
+    shell: /bin/bash
+    password: "{{ vagrant_box_linux_password | password_hash('sha512') }}"
+    update_password: on_create
+    password_expire_min: 0
+    password_expire_max: 99999
+    password_expire_account_disable: -1
+  no_log: true
+
+- name: Let the keys in
+  ansible.posix.authorized_key:
+    user: "{{ vagrant_box_linux_user }}"
+    key: "{{ vagrant_box_linux_authorized_keys }}"
+    exclusive: true
+
+- name: Let the user use sudo without a password
+  ansible.builtin.template:
+    src: sudoers.j2
+    dest: /etc/sudoers.d/90-vagrant
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+
+- name: Set how the user may sign in over SSH
+  ansible.builtin.template:
+    src: sshd.conf.j2
+    dest: /etc/ssh/sshd_config.d/90-vagrant.conf
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Check the SSH server accepts its configuration
+  ansible.builtin.command: sshd -t
+  changed_when: false

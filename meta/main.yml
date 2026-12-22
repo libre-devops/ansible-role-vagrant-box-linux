@@ -1,0 +1,31 @@
+---
+galaxy_info:
+  namespace: libre_devops
+  role_name: vagrant_box_linux
+  author: Craig Thacker
+  company: Libre DevOps
+  description: >-
+    Make a Vagrant box of a Linux system, a hardened one included, changing only what Vagrant needs
+  license: MIT
+  min_ansible_version: "2.16"
+  issue_tracker_url: https://github.com/libre-devops/ansible-role-vagrant-box-linux/issues
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+    - name: Debian
+      versions:
+        - bookworm
+    - name: Ubuntu
+      versions:
+        - noble
+  galaxy_tags:
+    - vagrant
+    - box
+    - packer
+    - hyperv
+    - libvirt
+    - image
+    - lab
+
+dependencies: []

@@ -1,0 +1,23 @@
+---
+# Turns a Linux system into the disk of a Vagrant box, changing only what Vagrant needs.
+
+- name: Grow the disk
+  ansible.builtin.include_tasks: volumes.yml
+  when: vagrant_box_linux_volumes | length > 0
+
+- name: Install packages
+  ansible.builtin.include_tasks: packages.yml
+
+- name: Prepare for Hyper-V
+  ansible.builtin.include_tasks: hyperv.yml
+  when: vagrant_box_linux_hyperv | bool
+
+- name: Make Vagrant's account
+  ansible.builtin.include_tasks: user.yml
+
+- name: Let programs run from /tmp
+  ansible.builtin.include_tasks: tmp.yml
+  when: vagrant_box_linux_exec_tmp | bool
+
+- name: Set the first boot up
+  ansible.builtin.include_tasks: first_boot.yml

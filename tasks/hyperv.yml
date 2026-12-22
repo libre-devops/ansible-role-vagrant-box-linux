@@ -1,0 +1,24 @@
+---
+- name: Keep Hyper-V's drivers in every initramfs of a Red Hat family system
+  when: ansible_facts['os_family'] == 'RedHat'
+  block:
+    - name: Tell dracut to add them
+      ansible.builtin.template:
+        src: dracut-hyperv.conf.j2
+        dest: /etc/dracut.conf.d/90-hyperv.conf
+        owner: root
+        group: root
+        mode: "0644"
+      register: __vagrant_box_linux_dracut
+
+    - name: Rebuild the initramfs with them  # noqa: no-handler - a playbook may restart the VM next
+      ansible.builtin.command: dracut --regenerate-all --force
+      when: __vagrant_box_linux_dracut is changed
+      changed_when: true
+
+# RHEL 9 and later record the disks LVM may use by their identity. The disk has another one on each
+# hypervisor, so each VM records its own.
+- name: Forget the build VM's disk
+  ansible.builtin.file:
+    path: /etc/lvm/devices/system.devices
+    state: absent

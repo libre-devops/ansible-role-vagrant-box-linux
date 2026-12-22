@@ -1,0 +1,14 @@
+---
+# Hyper-V's drivers. An initramfs made on another hypervisor leaves them out, so the VM could not
+# find its disk. Debian and Ubuntu put every storage and network driver in theirs already.
+__vagrant_box_linux_hyperv_drivers: [hv_vmbus, hv_storvsc, hv_netvsc, hv_utils, hid-hyperv, hyperv-keyboard]
+
+# The guest services by distribution, or by family. Ubuntu builds them for each kernel flavour.
+__vagrant_box_linux_hyperv_packages:
+  RedHat: [hyperv-daemons]
+  Debian: [hyperv-daemons]
+  Ubuntu: ["linux-cloud-tools-{{ ansible_facts['kernel'] | regex_replace('^.*-', '') }}"]
+
+__vagrant_box_linux_growpart_package:
+  RedHat: cloud-utils-growpart
+  Debian: cloud-guest-utils

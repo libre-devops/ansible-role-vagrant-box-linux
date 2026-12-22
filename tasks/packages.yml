@@ -1,0 +1,34 @@
+---
+- name: Choose the packages
+  vars:
+    __vagrant_box_linux_guest_services: >-
+      {{ vagrant_box_linux_hyperv_packages
+         or __vagrant_box_linux_hyperv_packages[ansible_facts['distribution']]
+         | default(__vagrant_box_linux_hyperv_packages[ansible_facts['os_family']]) }}
+  ansible.builtin.set_fact:
+    __vagrant_box_linux_install: >-
+      {{ vagrant_box_linux_packages
+         + (__vagrant_box_linux_guest_services if (vagrant_box_linux_hyperv | bool) else []) }}
+
+- name: Install them on a Debian family system
+  ansible.builtin.apt:
+    name: "{{ __vagrant_box_linux_install }}"
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+  register: __vagrant_box_linux_apt
+  until: __vagrant_box_linux_apt is succeeded
+  retries: 5
+  delay: 30
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install them on a Red Hat family system
+  ansible.builtin.dnf:
+    name: "{{ __vagrant_box_linux_install }}"
+    state: present
+  register: __vagrant_box_linux_dnf
+  until: __vagrant_box_linux_dnf is succeeded
+  retries: 5
+  delay: 30
+  when: ansible_facts['os_family'] == 'RedHat'

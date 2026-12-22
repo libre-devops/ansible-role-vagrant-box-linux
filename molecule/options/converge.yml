@@ -1,0 +1,14 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: libre_devops.vagrant_box_linux
+      vars:
+        vagrant_box_linux_user: builder
+        vagrant_box_linux_authorized_keys: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN1YdxBpNlzxDqfJyw/QKow1F+wvG9hXGoqiysfJOn5Y molecule
+        vagrant_box_linux_ssh_password: true
+        vagrant_box_linux_hyperv: false
+        vagrant_box_linux_exec_tmp: false
+        vagrant_box_linux_cloud_init: false
+        vagrant_box_linux_packages: [rsync, tree]

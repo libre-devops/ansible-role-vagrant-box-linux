@@ -1,0 +1,3 @@
+# Made by libre_devops.vagrant_box_linux. dracut would leave these out of an initramfs made on
+# another hypervisor.
+add_drivers+=" {{ __vagrant_box_linux_hyperv_drivers | join(' ') }} "

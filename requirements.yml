@@ -1,0 +1,12 @@
+---
+# Collections the role, its examples and its tests use.
+collections:
+  # For authorized_key.
+  - name: ansible.posix
+    version: ">=2.0.0,<3.0.0"
+  # For lvol, when the role grows volumes.
+  - name: community.general
+    version: ">=11.0.0,<15.0.0"
+  # For Molecule's podman driver.
+  - name: containers.podman
+    version: ">=1.16.0,<2.0.0"

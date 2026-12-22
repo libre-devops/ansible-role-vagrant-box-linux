@@ -1,0 +1,44 @@
+---
+# What a hardened image has and a container does not: an SSH server, cloud-init's folder, dracut on
+# Red Hat's family, an LVM devices file, and /tmp mounted noexec from /etc/fstab.
+- name: Prepare
+  hosts: all
+  become: true
+  tasks:
+    - name: Install what an image has
+      ansible.builtin.package:
+        name: >-
+          {{ ['openssh-server', 'dracut', 'util-linux'] if ansible_facts['os_family'] == 'RedHat'
+             else ['openssh-server', 'mount', 'util-linux'] }}
+        state: present
+        update_cache: true
+
+    - name: Make the SSH server's host keys
+      ansible.builtin.command: ssh-keygen -A
+      args:
+        creates: /etc/ssh/ssh_host_ed25519_key
+
+    - name: Make the folders and files the role looks for
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [/run/sshd, /etc/cloud/cloud.cfg.d, /etc/lvm/devices]
+
+    - name: Record the build VM's disk, as LVM does
+      ansible.builtin.copy:
+        dest: /etc/lvm/devices/system.devices
+        content: "IDTYPE=devname IDNAME=/dev/vda3 DEVNAME=/dev/vda3 PVID=none\n"
+        mode: "0600"
+
+    - name: Add /tmp to /etc/fstab, noexec
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: tmpfs /tmp tmpfs defaults,rw,nosuid,nodev,noexec,relatime 0 0
+        create: true
+        mode: "0644"
+
+    # Ansible's modules work from /tmp themselves, so one cannot mount over it.
+    - name: Mount it
+      ansible.builtin.raw: findmnt --mountpoint /tmp || mount /tmp
+      changed_when: true

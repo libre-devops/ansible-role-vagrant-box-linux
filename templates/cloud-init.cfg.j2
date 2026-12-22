@@ -1,0 +1,12 @@
+# Made by libre_devops.vagrant_box_linux. Vagrant's providers give cloud-init no data, so the box
+# carries its own. A cidata disc still adds to it.
+users: []  # Vagrant's account is in the box, so cloud-init makes no other.
+datasource_list: [NoCloud, None]
+datasource:
+  NoCloud:
+    meta-data:
+      instance-id: vagrant
+      local-hostname: {{ vagrant_box_linux_hostname | to_json }}
+    user-data: |
+      #cloud-config
+      {}

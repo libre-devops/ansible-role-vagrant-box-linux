@@ -1,0 +1,34 @@
+---
+# Shared by every scenario under molecule/. The containers are privileged so that a scenario can mount
+# /tmp noexec, as a hardened image does. A container has no disk or kernel of its own, so growing
+# volumes and starting on Hyper-V are tested on real VMs, by libre-devops/vagrant-boxes.
+# Pick a platform with: just test default rhel9 (the vbl- prefix keeps these containers apart
+# from other roles' tests)
+driver:
+  name: podman
+
+platforms:
+  - name: vbl-rhel9
+    image: docker.io/library/almalinux:9
+    dockerfile: ../../.config/molecule/Containerfile.j2
+    privileged: true
+  - name: vbl-debian12
+    image: docker.io/library/debian:12
+    dockerfile: ../../.config/molecule/Containerfile.j2
+    privileged: true
+  - name: vbl-ubuntu2404
+    image: docker.io/library/ubuntu:24.04
+    dockerfile: ../../.config/molecule/Containerfile.j2
+    privileged: true
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      callback_result_format: yaml
+      interpreter_python: auto_silent
+
+verifier:
+  name: testinfra
+  options:
+    p: no:cacheprovider

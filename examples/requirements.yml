@@ -1,0 +1,12 @@
+---
+# Install the role straight from GitHub, pinned to a release tag:
+#   ansible-galaxy install -r requirements.yml
+roles:
+  - name: libre_devops.vagrant_box_linux
+    src: https://github.com/libre-devops/ansible-role-vagrant-box-linux.git
+    scm: git
+    version: 1.0.0
+
+collections:
+  - name: ansible.posix
+  - name: community.general

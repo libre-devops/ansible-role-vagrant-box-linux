@@ -1,0 +1,6 @@
+# Made by libre_devops.vagrant_box_linux.
+Match User {{ vagrant_box_linux_user }}
+  PubkeyAuthentication yes
+  PasswordAuthentication {{ 'yes' if (vagrant_box_linux_ssh_password | bool) else 'no' }}
+  KbdInteractiveAuthentication {{ 'yes' if (vagrant_box_linux_ssh_password | bool) else 'no' }}
+Match all
